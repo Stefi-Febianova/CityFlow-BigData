@@ -1,0 +1,1539 @@
+Microsoft Windows [Version 10.0.22621.1702]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\WINDOWS 11 PRO>docker compose ps
+no configuration file provided: not found
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO>cd /d "%USERPROFILE%\Downloads\Proyek-Akhir-Bigdata-Kelompok3"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose ps
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose up -d
+[+] up 8/8
+ ✔ Network cityflow-bigdata-net                    Created                     0.1s
+ ✔ Volume cityflow-bigdata_cityflow-namenode-data  Created                     0.1s
+ ✔ Volume cityflow-bigdata_cityflow-datanode1-data Created                     0.0s
+ ✔ Volume cityflow-bigdata_cityflow-datanode2-data Created                     0.0s
+ ✔ Container cityflow-namenode                     Started                     1.9s
+ ✔ Container cityflow-datanode2                    Started                     1.9s
+ ✔ Container cityflow-datanode1                    Started                     2.3s
+ ✔ Container cityflow-spark                        Started                     2.4s
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose up -d
+[+] up 4/4
+ ✔ Container cityflow-spark     Running                                        0.0s
+ ✔ Container cityflow-namenode  Running                                        0.0s
+ ✔ Container cityflow-datanode1 Running                                        0.0s
+ ✔ Container cityflow-datanode2 Running                                        0.0s
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose ps
+NAME                 IMAGE                 COMMAND                  SERVICE     CREATED          STATUS          PORTS
+cityflow-datanode1   apache/hadoop:3.4.3   "/usr/local/bin/dumb…"   datanode1   35 seconds ago   Up 33 seconds
+cityflow-datanode2   apache/hadoop:3.4.3   "/usr/local/bin/dumb…"   datanode2   35 seconds ago   Up 34 seconds
+cityflow-namenode    apache/hadoop:3.4.3   "/usr/local/bin/dumb…"   namenode    36 seconds ago   Up 34 seconds   0.0.0.0:8020->8020/tcp, [::]:8020->8020/tcp, 0.0.0.0:9870->9870/tcp, [::]:9870->9870/tcp
+cityflow-spark       apache/spark:3.5.6    "/opt/entrypoint.sh …"   spark       35 seconds ago   Up 33 seconds
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark ls -lah /opt/output/member3/cityflow_clean
+total 7.6M
+drwxrwxrwx 1 root root 4.0K Dec 12 10:27 .
+drwxrwxrwx 1 root root 4.0K Dec 12 10:27 ..
+-rwxrwxrwx 1 root root 3.8M Dec 12 10:27 part-00000-936018f6-44c5-48c1-b829-786aad832fc6-c000.snappy.parquet
+-rwxrwxrwx 1 root root  31K Dec 12 10:27 .part-00000-936018f6-44c5-48c1-b829-786aad832fc6-c000.snappy.parquet.crc
+-rwxrwxrwx 1 root root 3.8M Dec 12 10:27 part-00001-936018f6-44c5-48c1-b829-786aad832fc6-c000.snappy.parquet
+-rwxrwxrwx 1 root root  30K Dec 12 10:27 .part-00001-936018f6-44c5-48c1-b829-786aad832fc6-c000.snappy.parquet.crc
+-rwxrwxrwx 1 root root    0 Dec 12 10:27 _SUCCESS
+-rwxrwxrwx 1 root root    8 Dec 12 10:27 ._SUCCESS.crc
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit --version
+Welcome to
+      ____              __
+     / __/__  ___ _____/ /__
+    _\ \/ _ \/ _ `/ __/  '_/
+   /___/ .__/\_,_/_/ /_/\_\   version 3.5.6
+      /_/
+
+Using Scala version 2.12.18, OpenJDK 64-Bit Server VM, 11.0.27
+Branch HEAD
+Compiled by user runner on 2025-05-23T06:34:26Z
+Revision 303c18c74664f161b9b969ac343784c088b47593
+Url https://github.com/apache/spark
+Type --help for more information.
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>findstr /n /i "volumes scripts spark-apps" docker-compose.yml
+27:    volumes:
+53:    volumes:
+78:    volumes:
+100:    volumes:
+107:volumes:
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>type docker-compose.yml
+
+name: cityflow-bigdata
+
+services:
+  namenode:
+    image: apache/hadoop:3.4.3
+    container_name: cityflow-namenode
+    hostname: namenode
+    user: root
+    mem_limit: 768m
+    environment:
+      HADOOP_HEAPSIZE_MAX: "512"
+    command:
+      - bash
+      - -c
+      - |
+        mkdir -p /tmp/hadoop-data/namenode
+        chown -R hadoop:hadoop /tmp/hadoop-data/namenode
+        export HADOOP_HEAPSIZE_MAX=512
+        if [ ! -d /tmp/hadoop-data/namenode/current ]; then
+          su -p -s /bin/bash hadoop -c '/opt/hadoop/bin/hdfs namenode -format -force -nonInteractive'
+        fi
+        su -p -s /bin/bash hadoop -c '/opt/hadoop/bin/hdfs namenode'
+    ports:
+      - "9870:9870"
+      - "8020:8020"
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - cityflow-namenode-data:/tmp/hadoop-data
+      - ./dataset:/data:ro
+    networks:
+      - cityflow-net
+
+  datanode1:
+    image: apache/hadoop:3.4.3
+    container_name: cityflow-datanode1
+    hostname: datanode1
+    user: root
+    mem_limit: 512m
+    environment:
+      HADOOP_HEAPSIZE_MAX: "256"
+    command:
+      - bash
+      - -c
+      - |
+        mkdir -p /tmp/hadoop-data/datanode
+        chown -R hadoop:hadoop /tmp/hadoop-data/datanode
+        export HADOOP_HEAPSIZE_MAX=256
+        su -p -s /bin/bash hadoop -c '/opt/hadoop/bin/hdfs datanode'
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - cityflow-datanode1-data:/tmp/hadoop-data
+    networks:
+      - cityflow-net
+
+  datanode2:
+    image: apache/hadoop:3.4.3
+    container_name: cityflow-datanode2
+    hostname: datanode2
+    user: root
+    mem_limit: 512m
+    environment:
+      HADOOP_HEAPSIZE_MAX: "256"
+    command:
+      - bash
+      - -c
+      - |
+        mkdir -p /tmp/hadoop-data/datanode
+        chown -R hadoop:hadoop /tmp/hadoop-data/datanode
+        export HADOOP_HEAPSIZE_MAX=256
+        su -p -s /bin/bash hadoop -c '/opt/hadoop/bin/hdfs datanode'
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - cityflow-datanode2-data:/tmp/hadoop-data
+    networks:
+      - cityflow-net
+
+  spark:
+    image: apache/spark:3.5.6
+    container_name: cityflow-spark
+    hostname: cityflow-spark
+    mem_limit: 1400m
+    environment:
+      HADOOP_CONF_DIR: /opt/spark/conf/hadoop-conf
+    command:
+      - bash
+      - -lc
+      - tail -f /dev/null
+    depends_on:
+      - namenode
+      - datanode1
+      - datanode2
+    volumes:
+      - ./hadoop/conf:/opt/spark/conf/hadoop-conf:ro
+      - ./spark/app:/opt/app
+      - ./output:/opt/output
+    networks:
+      - cityflow-net
+
+volumes:
+  cityflow-namenode-data:
+  cityflow-datanode1-data:
+  cityflow-datanode2-data:
+
+networks:
+  cityflow-net:
+    name: cityflow-bigdata-net
+    driver: bridge
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>dir spark
+ Volume in drive C is WINDOWS 11 PRO
+ Volume Serial Number is E4C6-7996
+
+ Directory of C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3\spark
+
+12/12/2026  05:27 PM    <DIR>          .
+12/12/2026  05:50 PM    <DIR>          ..
+12/12/2026  05:27 PM    <DIR>          app
+               0 File(s)              0 bytes
+               3 Dir(s)   7,601,098,752 bytes free
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>dir spark\app
+ Volume in drive C is WINDOWS 11 PRO
+ Volume Serial Number is E4C6-7996
+
+ Directory of C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3\spark\app
+
+12/12/2026  05:27 PM    <DIR>          .
+12/12/2026  05:27 PM    <DIR>          ..
+12/12/2026  05:27 PM             1,598 analysis_1_spatial.py
+12/12/2026  05:27 PM             2,171 analysis_2_temporal.py
+12/12/2026  05:27 PM             2,277 analysis_3_weather_incident.py
+12/12/2026  05:27 PM               765 export_for_member3.py
+12/12/2026  05:27 PM               817 inspect_schema.py
+12/12/2026  05:27 PM             1,927 preprocessing.py
+12/12/2026  05:27 PM             1,380 quality_check.py
+12/12/2026  05:27 PM               526 test_hdfs.py
+12/12/2026  05:27 PM               878 verify_parquet.py
+               9 File(s)         12,339 bytes
+               2 Dir(s)   7,600,414,720 bytes free
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>type spark\app\inspect_schema.py
+
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("CityFlow-Schema-Inspection") \
+    .master("local[2]") \
+    .getOrCreate()
+
+spark.sparkContext.setLogLevel("ERROR")
+
+path = "hdfs://namenode:8020/cityflow/processed/cityflow_clean"
+
+df = spark.read.parquet(path)
+
+print("\n" + "=" * 60)
+print("       CITYFLOW - STRUKTUR DATASET")
+print("=" * 60)
+
+df.printSchema()
+
+print("\n[KOLOM UNTUK ANALISIS TEMPORAL]")
+print("-" * 60)
+
+temporal_columns = [
+    "hour",
+    "peak_period",
+    "rush_hour",
+    "is_weekend",
+    "average_wait_time"
+]
+
+for column_name in temporal_columns:
+    if column_name in df.columns:
+        print(f"{column_name}: tersedia")
+    else:
+        print(f"{column_name}: tidak ditemukan")
+
+print("=" * 60)
+
+spark.stop()
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>type spark\app\verify_parquet.py
+
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("CityFlow-Parquet-Verification") \
+    .master("local[2]") \
+    .getOrCreate()
+
+spark.sparkContext.setLogLevel("ERROR")
+
+path = "hdfs://namenode:8020/cityflow/processed/cityflow_clean"
+
+# Membaca hasil preprocessing dalam format Parquet
+df = spark.read.parquet(path)
+
+print("\n" + "=" * 50)
+print("       CITYFLOW - PARQUET VERIFICATION")
+print("=" * 50)
+
+print("\n[INFORMASI DATA]")
+print("-" * 50)
+print(f"Jumlah baris : {df.count():,}")
+print(f"Jumlah kolom : {len(df.columns)}")
+
+print("\n[CONTOH DATA]")
+print("-" * 50)
+df.select(
+    "city_zone",
+    "road_type",
+    "vehicle_count",
+    "average_speed",
+    "congestion_level"
+).show(5, truncate=False)
+
+print("=" * 50)
+print("       PARQUET BERHASIL DIBACA")
+print("=" * 50 + "\n")
+
+spark.stop()
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec namenode hdfs dfs -ls -R /cityflow
+ls: `/cityflow': No such file or directory
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>type spark\app\export_for_member3.py
+
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("CityFlow-Export-For-Member3") \
+    .master("local[2]") \
+    .getOrCreate()
+
+spark.sparkContext.setLogLevel("ERROR")
+
+source = "hdfs://namenode:8020/cityflow/processed/cityflow_clean"
+destination = "file:///opt/output/member3/cityflow_clean"
+
+print("=" * 55)
+print("CITYFLOW - EXPORT DATASET UNTUK ANGGOTA 3")
+print("=" * 55)
+
+df = spark.read.parquet(source)
+
+print("Jumlah baris  :", df.count())
+print("Jumlah kolom  :", len(df.columns))
+print("Format        : Parquet")
+print("Sumber        :", source)
+
+df.write.mode("overwrite").parquet(destination)
+
+print("\n[OK] Dataset berhasil diekspor!")
+print("Lokasi tujuan :", destination)
+
+spark.stop()
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>type spark\app\test_hdfs.py
+
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("CityFlow-HDFS-Test") \
+    .master("local[*]") \
+    .getOrCreate()
+
+path = "hdfs://namenode:8020/cityflow/raw/smart_city_traffic_mobility.csv"
+
+df = spark.read \
+    .option("header", True) \
+    .option("inferSchema", True) \
+    .csv(path)
+
+print("=== STRUKTUR DATASET ===")
+df.printSchema()
+
+print("=== 5 BARIS PERTAMA ===")
+df.show(5, truncate=False)
+
+print("=== JUMLAH BARIS ===")
+print(df.count())
+
+spark.stop()
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec namenode ls -lah /data
+total 48M
+drwxrwxrwx 1 root root 4.0K Dec 12 10:27 .
+drwxr-xr-x 1 root root 4.0K Dec 12 10:45 ..
+-rwxrwxrwx 1 root root  48M Dec 12 10:27 smart_city_traffic_mobility.csv
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec namenode hdfs dfs -mkdir -p /cityflow/raw
+mkdir: Permission denied: user=root, access=WRITE, inode="/":hadoop:supergroup:drwxr-xr-x
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec namenode whoami
+root
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec namenode hdfs dfs -mkdir -p /user/hadoop
+mkdir: Permission denied: user=root, access=WRITE, inode="/":hadoop:supergroup:drwxr-xr-x
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec --user hadoop namenode whoami
+hadoop
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec --user hadoop namenode hdfs dfs -mkdir -p /cityflow/raw
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec --user hadoop namenode hdfs dfs -put /data/smart_city_traffic_mobility.csv /cityflow/raw/
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec --user hadoop namenode hdfs dfs -ls /cityflow/raw
+Found 1 items
+-rw-r--r--   1 hadoop supergroup   49469049 2026-12-12 11:32 /cityflow/raw/smart_city_traffic_mobility.csv
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>type spark\app\preprocessing.py
+
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, trim
+
+spark = SparkSession.builder \
+    .appName("CityFlow-Preprocessing") \
+    .master("local[2]") \
+    .getOrCreate()
+
+# Mengurangi log Spark agar output lebih ringkas
+spark.sparkContext.setLogLevel("ERROR")
+
+input_path = "hdfs://namenode:8020/cityflow/raw/smart_city_traffic_mobility.csv"
+output_path = "hdfs://namenode:8020/cityflow/processed/cityflow_clean"
+
+print("\n" + "=" * 55)
+print("       CITYFLOW - DATA PREPROCESSING")
+print("=" * 55)
+
+# 1. Membaca dataset
+df = spark.read \
+    .option("header", True) \
+    .option("inferSchema", True) \
+    .csv(input_path)
+
+total_before = df.count()
+
+# 2. Membersihkan spasi pada kolom string
+string_columns = [
+    field.name for field in df.schema.fields
+    if field.dataType.simpleString() == "string"
+]
+
+for column_name in string_columns:
+    df = df.withColumn(column_name, trim(col(column_name)))
+
+# 3. Menghapus data duplikat
+df_clean = df.dropDuplicates()
+
+total_after = df_clean.count()
+
+# 4. Menyimpan hasil preprocessing ke HDFS
+df_clean.write \
+    .mode("overwrite") \
+    .parquet(output_path)
+
+# 5. Menampilkan ringkasan
+print("\n[HASIL PREPROCESSING]")
+print("-" * 55)
+print(f"Jumlah baris sebelum       : {total_before:,}")
+print(f"Jumlah baris sesudah       : {total_after:,}")
+print(f"Jumlah kolom               : {len(df_clean.columns)}")
+print(f"Jumlah duplikat dihapus    : {total_before - total_after:,}")
+print(f"Kolom bertipe string       : {len(string_columns)}")
+
+print("\n[PROSES PEMBERSIHAN]")
+print("-" * 55)
+print("[OK] Pembersihan spasi berlebih")
+print("[OK] Penghapusan data duplikat")
+print("[OK] Penyimpanan format Parquet")
+
+print("\n[LOKASI OUTPUT]")
+print("-" * 55)
+print(output_path)
+
+print("\n" + "=" * 55)
+print("       PREPROCESSING BERHASIL")
+print("=" * 55 + "\n")
+
+spark.stop()
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/preprocessing.py
+26/12/12 11:36:33 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 11:36:33 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:36:33 INFO SparkContext: Java version 11.0.27
+26/12/12 11:36:33 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 11:36:33 INFO ResourceUtils: ==============================================================
+26/12/12 11:36:33 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 11:36:33 INFO ResourceUtils: ==============================================================
+26/12/12 11:36:33 INFO SparkContext: Submitted application: CityFlow-Preprocessing
+26/12/12 11:36:34 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 11:36:34 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 11:36:34 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 11:36:34 INFO SecurityManager: Changing view acls to: spark
+26/12/12 11:36:34 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 11:36:34 INFO SecurityManager: Changing view acls groups to:
+26/12/12 11:36:34 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 11:36:34 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 11:36:34 INFO Utils: Successfully started service 'sparkDriver' on port 37291.
+26/12/12 11:36:34 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 11:36:34 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 11:36:34 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 11:36:34 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 11:36:35 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 11:36:35 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d857e680-0714-41c2-b09e-69f45f673df7
+26/12/12 11:36:35 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 11:36:35 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 11:36:35 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 11:36:35 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 11:36:35 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 11:36:35 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:36:35 INFO Executor: Java version 11.0.27
+26/12/12 11:36:35 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 11:36:35 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@9f9f6dd for default.
+26/12/12 11:36:35 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43867.
+26/12/12 11:36:35 INFO NettyBlockTransferService: Server created on cityflow-spark:43867
+26/12/12 11:36:35 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 11:36:35 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 43867, None)
+26/12/12 11:36:35 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:43867 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 43867, None)
+26/12/12 11:36:35 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 43867, None)
+26/12/12 11:36:35 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 43867, None)
+
+=======================================================
+       CITYFLOW - DATA PREPROCESSING
+=======================================================
+Traceback (most recent call last):
+  File "/opt/app/preprocessing.py", line 43, in <module>
+    df_clean.write \
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/readwriter.py", line 1721, in parquet
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 179, in deco
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/protocol.py", line 326, in get_return_value
+py4j.protocol.Py4JJavaError: An error occurred while calling o64.parquet.
+: org.apache.hadoop.security.AccessControlException: Permission denied: user=spark, access=WRITE, inode="/cityflow":hadoop:supergroup:drwxr-xr-x
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.check(FSPermissionChecker.java:661)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:501)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermissionWithContext(FSPermissionChecker.java:525)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:395)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1964)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1945)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkAncestorAccess(FSDirectory.java:1904)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirMkdirOp.mkdirs(FSDirMkdirOp.java:60)
+        at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.mkdirs(FSNamesystem.java:3531)
+        at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.mkdirs(NameNodeRpcServer.java:1173)
+        at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.mkdirs(ClientNamenodeProtocolServerSideTranslatorPB.java:750)
+        at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+        at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+        at java.base/java.security.AccessController.doPrivileged(Native Method)
+        at java.base/javax.security.auth.Subject.doAs(Subject.java:423)
+        at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247)
+        at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951)
+        at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+
+        at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+        at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(Unknown Source)
+        at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(Unknown Source)
+        at java.base/java.lang.reflect.Constructor.newInstance(Unknown Source)
+        at org.apache.hadoop.ipc.RemoteException.instantiateException(RemoteException.java:121)
+        at org.apache.hadoop.ipc.RemoteException.unwrapRemoteException(RemoteException.java:88)
+        at org.apache.hadoop.hdfs.DFSClient.primitiveMkdir(DFSClient.java:2509)
+        at org.apache.hadoop.hdfs.DFSClient.mkdirs(DFSClient.java:2483)
+        at org.apache.hadoop.hdfs.DistributedFileSystem$27.doCall(DistributedFileSystem.java:1485)
+        at org.apache.hadoop.hdfs.DistributedFileSystem$27.doCall(DistributedFileSystem.java:1482)
+        at org.apache.hadoop.fs.FileSystemLinkResolver.resolve(FileSystemLinkResolver.java:81)
+        at org.apache.hadoop.hdfs.DistributedFileSystem.mkdirsInternal(DistributedFileSystem.java:1499)
+        at org.apache.hadoop.hdfs.DistributedFileSystem.mkdirs(DistributedFileSystem.java:1474)
+        at org.apache.hadoop.fs.FileSystem.mkdirs(FileSystem.java:2388)
+        at org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter.setupJob(FileOutputCommitter.java:356)
+        at org.apache.spark.internal.io.HadoopMapReduceCommitProtocol.setupJob(HadoopMapReduceCommitProtocol.scala:188)
+        at org.apache.spark.sql.execution.datasources.FileFormatWriter$.writeAndCommit(FileFormatWriter.scala:269)
+        at org.apache.spark.sql.execution.datasources.FileFormatWriter$.executeWrite(FileFormatWriter.scala:304)
+        at org.apache.spark.sql.execution.datasources.FileFormatWriter$.write(FileFormatWriter.scala:190)
+        at org.apache.spark.sql.execution.datasources.InsertIntoHadoopFsRelationCommand.run(InsertIntoHadoopFsRelationCommand.scala:190)
+        at org.apache.spark.sql.execution.command.DataWritingCommandExec.sideEffectResult$lzycompute(commands.scala:113)
+        at org.apache.spark.sql.execution.command.DataWritingCommandExec.sideEffectResult(commands.scala:111)
+        at org.apache.spark.sql.execution.command.DataWritingCommandExec.executeCollect(commands.scala:125)
+        at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.$anonfun$executeCollect$1(AdaptiveSparkPlanExec.scala:392)
+        at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.withFinalPlanUpdate(AdaptiveSparkPlanExec.scala:420)
+        at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.executeCollect(AdaptiveSparkPlanExec.scala:392)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.$anonfun$applyOrElse$1(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:125)
+        at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:201)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:108)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:66)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:98)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$transformDownWithPruning$1(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.trees.CurrentOrigin$.withOrigin(origin.scala:76)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:267)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:263)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:437)
+        at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:98)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted$lzycompute(QueryExecution.scala:85)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:83)
+        at org.apache.spark.sql.execution.QueryExecution.assertCommandExecuted(QueryExecution.scala:142)
+        at org.apache.spark.sql.DataFrameWriter.runCommand(DataFrameWriter.scala:869)
+        at org.apache.spark.sql.DataFrameWriter.saveToV1Source(DataFrameWriter.scala:391)
+        at org.apache.spark.sql.DataFrameWriter.saveInternal(DataFrameWriter.scala:364)
+        at org.apache.spark.sql.DataFrameWriter.save(DataFrameWriter.scala:243)
+        at org.apache.spark.sql.DataFrameWriter.parquet(DataFrameWriter.scala:802)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+        at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+        at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+        at py4j.Gateway.invoke(Gateway.java:282)
+        at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+        at py4j.commands.CallCommand.execute(CallCommand.java:79)
+        at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+        at py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+        at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.hadoop.ipc.RemoteException(org.apache.hadoop.security.AccessControlException): Permission denied: user=spark, access=WRITE, inode="/cityflow":hadoop:supergroup:drwxr-xr-x
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.check(FSPermissionChecker.java:661)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:501)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermissionWithContext(FSPermissionChecker.java:525)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:395)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1964)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1945)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkAncestorAccess(FSDirectory.java:1904)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirMkdirOp.mkdirs(FSDirMkdirOp.java:60)
+        at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.mkdirs(FSNamesystem.java:3531)
+        at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.mkdirs(NameNodeRpcServer.java:1173)
+        at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.mkdirs(ClientNamenodeProtocolServerSideTranslatorPB.java:750)
+        at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+        at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+        at java.base/java.security.AccessController.doPrivileged(Native Method)
+        at java.base/javax.security.auth.Subject.doAs(Subject.java:423)
+        at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247)
+        at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951)
+        at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+
+        at org.apache.hadoop.ipc.Client.getRpcResponse(Client.java:1612)
+        at org.apache.hadoop.ipc.Client.call(Client.java:1558)
+        at org.apache.hadoop.ipc.Client.call(Client.java:1455)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker.invoke(ProtobufRpcEngine2.java:242)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker.invoke(ProtobufRpcEngine2.java:129)
+        at com.sun.proxy.$Proxy35.mkdirs(Unknown Source)
+        at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolTranslatorPB.mkdirs(ClientNamenodeProtocolTranslatorPB.java:674)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler.invokeMethod(RetryInvocationHandler.java:422)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler$Call.invokeMethod(RetryInvocationHandler.java:165)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler$Call.invoke(RetryInvocationHandler.java:157)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler$Call.invokeOnce(RetryInvocationHandler.java:95)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler.invoke(RetryInvocationHandler.java:359)
+        at com.sun.proxy.$Proxy36.mkdirs(Unknown Source)
+        at org.apache.hadoop.hdfs.DFSClient.primitiveMkdir(DFSClient.java:2507)
+        ... 57 more
+
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec --user hadoop namenode hdfs dfs -chmod -R 775 /cityflow
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/preprocessing.py
+26/12/12 11:38:35 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 11:38:35 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:38:35 INFO SparkContext: Java version 11.0.27
+26/12/12 11:38:35 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 11:38:35 INFO ResourceUtils: ==============================================================
+26/12/12 11:38:35 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 11:38:35 INFO ResourceUtils: ==============================================================
+26/12/12 11:38:35 INFO SparkContext: Submitted application: CityFlow-Preprocessing
+26/12/12 11:38:35 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 11:38:35 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 11:38:35 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 11:38:35 INFO SecurityManager: Changing view acls to: spark
+26/12/12 11:38:35 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 11:38:35 INFO SecurityManager: Changing view acls groups to:
+26/12/12 11:38:35 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 11:38:35 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 11:38:36 INFO Utils: Successfully started service 'sparkDriver' on port 38131.
+26/12/12 11:38:36 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 11:38:36 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 11:38:36 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 11:38:36 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 11:38:36 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 11:38:36 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-228538eb-f8ac-4faf-9742-012a561f265b
+26/12/12 11:38:36 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 11:38:36 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 11:38:36 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 11:38:36 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 11:38:37 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 11:38:37 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:38:37 INFO Executor: Java version 11.0.27
+26/12/12 11:38:37 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 11:38:37 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3bc49978 for default.
+26/12/12 11:38:37 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35519.
+26/12/12 11:38:37 INFO NettyBlockTransferService: Server created on cityflow-spark:35519
+26/12/12 11:38:37 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 11:38:37 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 35519, None)
+26/12/12 11:38:37 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:35519 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 35519, None)
+26/12/12 11:38:37 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 35519, None)
+26/12/12 11:38:37 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 35519, None)
+
+=======================================================
+       CITYFLOW - DATA PREPROCESSING
+=======================================================
+Traceback (most recent call last):
+  File "/opt/app/preprocessing.py", line 43, in <module>
+    df_clean.write \
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/readwriter.py", line 1721, in parquet
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 179, in deco
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/protocol.py", line 326, in get_return_value
+py4j.protocol.Py4JJavaError: An error occurred while calling o64.parquet.
+: org.apache.hadoop.security.AccessControlException: Permission denied: user=spark, access=WRITE, inode="/cityflow":hadoop:supergroup:drwxrwxr-x
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.check(FSPermissionChecker.java:661)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:501)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermissionWithContext(FSPermissionChecker.java:525)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:395)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1964)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1945)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkAncestorAccess(FSDirectory.java:1904)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirMkdirOp.mkdirs(FSDirMkdirOp.java:60)
+        at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.mkdirs(FSNamesystem.java:3531)
+        at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.mkdirs(NameNodeRpcServer.java:1173)
+        at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.mkdirs(ClientNamenodeProtocolServerSideTranslatorPB.java:750)
+        at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+        at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+        at java.base/java.security.AccessController.doPrivileged(Native Method)
+        at java.base/javax.security.auth.Subject.doAs(Subject.java:423)
+        at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247)
+        at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951)
+        at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+
+        at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+        at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(Unknown Source)
+        at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(Unknown Source)
+        at java.base/java.lang.reflect.Constructor.newInstance(Unknown Source)
+        at org.apache.hadoop.ipc.RemoteException.instantiateException(RemoteException.java:121)
+        at org.apache.hadoop.ipc.RemoteException.unwrapRemoteException(RemoteException.java:88)
+        at org.apache.hadoop.hdfs.DFSClient.primitiveMkdir(DFSClient.java:2509)
+        at org.apache.hadoop.hdfs.DFSClient.mkdirs(DFSClient.java:2483)
+        at org.apache.hadoop.hdfs.DistributedFileSystem$27.doCall(DistributedFileSystem.java:1485)
+        at org.apache.hadoop.hdfs.DistributedFileSystem$27.doCall(DistributedFileSystem.java:1482)
+        at org.apache.hadoop.fs.FileSystemLinkResolver.resolve(FileSystemLinkResolver.java:81)
+        at org.apache.hadoop.hdfs.DistributedFileSystem.mkdirsInternal(DistributedFileSystem.java:1499)
+        at org.apache.hadoop.hdfs.DistributedFileSystem.mkdirs(DistributedFileSystem.java:1474)
+        at org.apache.hadoop.fs.FileSystem.mkdirs(FileSystem.java:2388)
+        at org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter.setupJob(FileOutputCommitter.java:356)
+        at org.apache.spark.internal.io.HadoopMapReduceCommitProtocol.setupJob(HadoopMapReduceCommitProtocol.scala:188)
+        at org.apache.spark.sql.execution.datasources.FileFormatWriter$.writeAndCommit(FileFormatWriter.scala:269)
+        at org.apache.spark.sql.execution.datasources.FileFormatWriter$.executeWrite(FileFormatWriter.scala:304)
+        at org.apache.spark.sql.execution.datasources.FileFormatWriter$.write(FileFormatWriter.scala:190)
+        at org.apache.spark.sql.execution.datasources.InsertIntoHadoopFsRelationCommand.run(InsertIntoHadoopFsRelationCommand.scala:190)
+        at org.apache.spark.sql.execution.command.DataWritingCommandExec.sideEffectResult$lzycompute(commands.scala:113)
+        at org.apache.spark.sql.execution.command.DataWritingCommandExec.sideEffectResult(commands.scala:111)
+        at org.apache.spark.sql.execution.command.DataWritingCommandExec.executeCollect(commands.scala:125)
+        at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.$anonfun$executeCollect$1(AdaptiveSparkPlanExec.scala:392)
+        at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.withFinalPlanUpdate(AdaptiveSparkPlanExec.scala:420)
+        at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.executeCollect(AdaptiveSparkPlanExec.scala:392)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.$anonfun$applyOrElse$1(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:125)
+        at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:201)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:108)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:66)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:98)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$transformDownWithPruning$1(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.trees.CurrentOrigin$.withOrigin(origin.scala:76)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:267)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:263)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:437)
+        at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:98)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted$lzycompute(QueryExecution.scala:85)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:83)
+        at org.apache.spark.sql.execution.QueryExecution.assertCommandExecuted(QueryExecution.scala:142)
+        at org.apache.spark.sql.DataFrameWriter.runCommand(DataFrameWriter.scala:869)
+        at org.apache.spark.sql.DataFrameWriter.saveToV1Source(DataFrameWriter.scala:391)
+        at org.apache.spark.sql.DataFrameWriter.saveInternal(DataFrameWriter.scala:364)
+        at org.apache.spark.sql.DataFrameWriter.save(DataFrameWriter.scala:243)
+        at org.apache.spark.sql.DataFrameWriter.parquet(DataFrameWriter.scala:802)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+        at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+        at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+        at py4j.Gateway.invoke(Gateway.java:282)
+        at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+        at py4j.commands.CallCommand.execute(CallCommand.java:79)
+        at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+        at py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+        at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.hadoop.ipc.RemoteException(org.apache.hadoop.security.AccessControlException): Permission denied: user=spark, access=WRITE, inode="/cityflow":hadoop:supergroup:drwxrwxr-x
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.check(FSPermissionChecker.java:661)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:501)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermissionWithContext(FSPermissionChecker.java:525)
+        at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.checkPermission(FSPermissionChecker.java:395)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1964)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkPermission(FSDirectory.java:1945)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirectory.checkAncestorAccess(FSDirectory.java:1904)
+        at org.apache.hadoop.hdfs.server.namenode.FSDirMkdirOp.mkdirs(FSDirMkdirOp.java:60)
+        at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.mkdirs(FSNamesystem.java:3531)
+        at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.mkdirs(NameNodeRpcServer.java:1173)
+        at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.mkdirs(ClientNamenodeProtocolServerSideTranslatorPB.java:750)
+        at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+        at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+        at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+        at java.base/java.security.AccessController.doPrivileged(Native Method)
+        at java.base/javax.security.auth.Subject.doAs(Subject.java:423)
+        at org.apache.hadoop.security.authentication.util.SubjectUtil.doAs(SubjectUtil.java:247)
+        at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1951)
+        at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+
+        at org.apache.hadoop.ipc.Client.getRpcResponse(Client.java:1612)
+        at org.apache.hadoop.ipc.Client.call(Client.java:1558)
+        at org.apache.hadoop.ipc.Client.call(Client.java:1455)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker.invoke(ProtobufRpcEngine2.java:242)
+        at org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker.invoke(ProtobufRpcEngine2.java:129)
+        at com.sun.proxy.$Proxy35.mkdirs(Unknown Source)
+        at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolTranslatorPB.mkdirs(ClientNamenodeProtocolTranslatorPB.java:674)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+        at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler.invokeMethod(RetryInvocationHandler.java:422)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler$Call.invokeMethod(RetryInvocationHandler.java:165)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler$Call.invoke(RetryInvocationHandler.java:157)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler$Call.invokeOnce(RetryInvocationHandler.java:95)
+        at org.apache.hadoop.io.retry.RetryInvocationHandler.invoke(RetryInvocationHandler.java:359)
+        at com.sun.proxy.$Proxy36.mkdirs(Unknown Source)
+        at org.apache.hadoop.hdfs.DFSClient.primitiveMkdir(DFSClient.java:2507)
+        ... 57 more
+
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec --user hadoop namenode hdfs dfs -setfacl -m user:spark:rwx /cityflow
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/preprocessing.py
+26/12/12 11:44:26 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 11:44:26 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:44:26 INFO SparkContext: Java version 11.0.27
+26/12/12 11:44:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 11:44:26 INFO ResourceUtils: ==============================================================
+26/12/12 11:44:26 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 11:44:26 INFO ResourceUtils: ==============================================================
+26/12/12 11:44:26 INFO SparkContext: Submitted application: CityFlow-Preprocessing
+26/12/12 11:44:26 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 11:44:26 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 11:44:26 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 11:44:26 INFO SecurityManager: Changing view acls to: spark
+26/12/12 11:44:26 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 11:44:26 INFO SecurityManager: Changing view acls groups to:
+26/12/12 11:44:26 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 11:44:26 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 11:44:27 INFO Utils: Successfully started service 'sparkDriver' on port 45061.
+26/12/12 11:44:27 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 11:44:27 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 11:44:27 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 11:44:27 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 11:44:27 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 11:44:27 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-06a7d53a-b72f-464d-9333-a10c335a0482
+26/12/12 11:44:27 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 11:44:27 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 11:44:27 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 11:44:28 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 11:44:28 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 11:44:28 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:44:28 INFO Executor: Java version 11.0.27
+26/12/12 11:44:28 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 11:44:28 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@261f1488 for default.
+26/12/12 11:44:28 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45003.
+26/12/12 11:44:28 INFO NettyBlockTransferService: Server created on cityflow-spark:45003
+26/12/12 11:44:28 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 11:44:28 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 45003, None)
+26/12/12 11:44:28 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:45003 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 45003, None)
+26/12/12 11:44:28 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 45003, None)
+26/12/12 11:44:28 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 45003, None)
+
+=======================================================
+       CITYFLOW - DATA PREPROCESSING
+=======================================================
+
+[HASIL PREPROCESSING]
+-------------------------------------------------------
+Jumlah baris sebelum       : 204,000
+Jumlah baris sesudah       : 204,000
+Jumlah kolom               : 47
+Jumlah duplikat dihapus    : 0
+Kolom bertipe string       : 10
+
+[PROSES PEMBERSIHAN]
+-------------------------------------------------------
+[OK] Pembersihan spasi berlebih
+[OK] Penghapusan data duplikat
+[OK] Penyimpanan format Parquet
+
+[LOKASI OUTPUT]
+-------------------------------------------------------
+hdfs://namenode:8020/cityflow/processed/cityflow_clean
+
+=======================================================
+       PREPROCESSING BERHASIL
+=======================================================
+
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/verify_parquet.py
+26/12/12 11:46:01 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 11:46:01 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:46:01 INFO SparkContext: Java version 11.0.27
+26/12/12 11:46:01 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 11:46:01 INFO ResourceUtils: ==============================================================
+26/12/12 11:46:01 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 11:46:01 INFO ResourceUtils: ==============================================================
+26/12/12 11:46:01 INFO SparkContext: Submitted application: CityFlow-Parquet-Verification
+26/12/12 11:46:01 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 11:46:01 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 11:46:01 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 11:46:02 INFO SecurityManager: Changing view acls to: spark
+26/12/12 11:46:02 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 11:46:02 INFO SecurityManager: Changing view acls groups to:
+26/12/12 11:46:02 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 11:46:02 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 11:46:02 INFO Utils: Successfully started service 'sparkDriver' on port 36635.
+26/12/12 11:46:02 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 11:46:02 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 11:46:02 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 11:46:02 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 11:46:02 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 11:46:02 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-9ce7c7fb-853a-4df6-8935-0439086c1d7a
+26/12/12 11:46:02 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 11:46:02 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 11:46:03 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 11:46:03 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 11:46:03 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 11:46:03 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:46:03 INFO Executor: Java version 11.0.27
+26/12/12 11:46:03 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 11:46:03 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@491ad71 for default.
+26/12/12 11:46:03 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37289.
+26/12/12 11:46:03 INFO NettyBlockTransferService: Server created on cityflow-spark:37289
+26/12/12 11:46:03 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 11:46:03 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 37289, None)
+26/12/12 11:46:03 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:37289 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 37289, None)
+26/12/12 11:46:03 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 37289, None)
+26/12/12 11:46:03 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 37289, None)
+
+==================================================
+       CITYFLOW - PARQUET VERIFICATION
+==================================================
+
+[INFORMASI DATA]
+--------------------------------------------------
+Jumlah baris : 204,000
+Jumlah kolom : 47
+
+[CONTOH DATA]
+--------------------------------------------------
++------------------+------------+-------------+-------------+----------------+
+|city_zone         |road_type   |vehicle_count|average_speed|congestion_level|
++------------------+------------+-------------+-------------+----------------+
+|Financial District|Local Street|118          |40.0         |Low             |
+|Financial District|Local Street|1244         |16.0         |Severe          |
+|Financial District|Local Street|1142         |16.6         |Severe          |
+|Financial District|Local Street|113          |40.0         |Low             |
+|Financial District|Local Street|682          |32.4         |High            |
++------------------+------------+-------------+-------------+----------------+
+only showing top 5 rows
+
+==================================================
+       PARQUET BERHASIL DIBACA
+==================================================
+
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/inspect_schema.py
+26/12/12 11:47:09 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 11:47:09 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:47:09 INFO SparkContext: Java version 11.0.27
+26/12/12 11:47:09 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 11:47:10 INFO ResourceUtils: ==============================================================
+26/12/12 11:47:10 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 11:47:10 INFO ResourceUtils: ==============================================================
+26/12/12 11:47:10 INFO SparkContext: Submitted application: CityFlow-Schema-Inspection
+26/12/12 11:47:10 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 11:47:10 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 11:47:10 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 11:47:10 INFO SecurityManager: Changing view acls to: spark
+26/12/12 11:47:10 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 11:47:10 INFO SecurityManager: Changing view acls groups to:
+26/12/12 11:47:10 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 11:47:10 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 11:47:10 INFO Utils: Successfully started service 'sparkDriver' on port 38085.
+26/12/12 11:47:10 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 11:47:10 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 11:47:11 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 11:47:11 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 11:47:11 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 11:47:11 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-ff83b8ef-0b05-4204-8a25-ee12ffb59e33
+26/12/12 11:47:11 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 11:47:11 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 11:47:11 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 11:47:11 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 11:47:11 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 11:47:11 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:47:11 INFO Executor: Java version 11.0.27
+26/12/12 11:47:11 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 11:47:11 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@5424f0ef for default.
+26/12/12 11:47:11 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46149.
+26/12/12 11:47:11 INFO NettyBlockTransferService: Server created on cityflow-spark:46149
+26/12/12 11:47:11 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 11:47:11 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 46149, None)
+26/12/12 11:47:11 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:46149 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 46149, None)
+26/12/12 11:47:11 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 46149, None)
+26/12/12 11:47:11 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 46149, None)
+
+============================================================
+       CITYFLOW - STRUKTUR DATASET
+============================================================
+root
+ |-- record_id: string (nullable = true)
+ |-- city_zone: string (nullable = true)
+ |-- road_id: string (nullable = true)
+ |-- intersection_id: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- road_type: string (nullable = true)
+ |-- lanes: integer (nullable = true)
+ |-- speed_limit: integer (nullable = true)
+ |-- vehicle_count: integer (nullable = true)
+ |-- average_speed: double (nullable = true)
+ |-- heavy_vehicle_count: integer (nullable = true)
+ |-- motorcycle_count: integer (nullable = true)
+ |-- public_transport_count: integer (nullable = true)
+ |-- traffic_density: double (nullable = true)
+ |-- queue_length: double (nullable = true)
+ |-- average_wait_time: double (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- hour: integer (nullable = true)
+ |-- day_of_week: integer (nullable = true)
+ |-- is_weekend: integer (nullable = true)
+ |-- is_holiday: integer (nullable = true)
+ |-- rush_hour: integer (nullable = true)
+ |-- peak_period: string (nullable = true)
+ |-- temperature: double (nullable = true)
+ |-- rainfall_mm: double (nullable = true)
+ |-- visibility_km: double (nullable = true)
+ |-- air_quality_index: integer (nullable = true)
+ |-- weather_condition: string (nullable = true)
+ |-- nearby_school: integer (nullable = true)
+ |-- nearby_hospital: integer (nullable = true)
+ |-- nearby_market: integer (nullable = true)
+ |-- construction_activity: integer (nullable = true)
+ |-- road_condition: string (nullable = true)
+ |-- parking_occupancy: double (nullable = true)
+ |-- public_event: integer (nullable = true)
+ |-- accident_reported: integer (nullable = true)
+ |-- traffic_camera_count: integer (nullable = true)
+ |-- iot_sensor_health: string (nullable = true)
+ |-- signal_cycle_seconds: integer (nullable = true)
+ |-- green_light_duration: integer (nullable = true)
+ |-- emergency_vehicle_detected: integer (nullable = true)
+ |-- traffic_flow_rate: double (nullable = true)
+ |-- congestion_score: double (nullable = true)
+ |-- emission_estimate: double (nullable = true)
+ |-- fuel_waste_estimate: double (nullable = true)
+ |-- congestion_level: string (nullable = true)
+
+
+[KOLOM UNTUK ANALISIS TEMPORAL]
+------------------------------------------------------------
+hour: tersedia
+peak_period: tersedia
+rush_hour: tersedia
+is_weekend: tersedia
+average_wait_time: tersedia
+============================================================
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>notepad spark\app\member3_ml.py
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>dir spark\app\member3_ml.py
+ Volume in drive C is WINDOWS 11 PRO
+ Volume Serial Number is E4C6-7996
+
+ Directory of C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3\spark\app
+
+12/12/2026  06:48 PM             6,391 member3_ml.py
+               1 File(s)          6,391 bytes
+               0 Dir(s)   7,574,122,496 bytes free
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/member3_ml.py
+Traceback (most recent call last):
+  File "/opt/app/member3_ml.py", line 4, in <module>
+    from pyspark.ml import Pipeline
+  File "<frozen zipimport>", line 259, in load_module
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/ml/__init__.py", line 22, in <module>
+  File "<frozen zipimport>", line 259, in load_module
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/ml/base.py", line 40, in <module>
+  File "<frozen zipimport>", line 259, in load_module
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/ml/param/__init__.py", line 32, in <module>
+ModuleNotFoundError: No module named 'numpy'
+26/12/12 11:49:51 INFO ShutdownHookManager: Shutdown hook called
+26/12/12 11:49:51 INFO ShutdownHookManager: Deleting directory /tmp/spark-4eea9be6-4e85-4faf-9cb1-a3f806774f6d
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark python3 -m pip --version
+pip 20.0.2 from /usr/lib/python3/dist-packages/pip (python 3.8)
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark python3 -m pip install numpy
+WARNING: The directory '/home/spark/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you may want sudo's -H flag.
+Collecting numpy
+  Downloading numpy-1.24.4-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (17.3 MB)
+     |████████████████████████████████| 17.3 MB 6.5 MB/s
+Installing collected packages: numpy
+ERROR: Could not install packages due to an EnvironmentError: [Errno 13] Permission denied: '/home/spark'
+Check the permissions.
+
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec --user root spark python3 -m pip install numpy
+Collecting numpy
+  Downloading numpy-1.24.4-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (17.3 MB)
+     |████████████████████████████████| 17.3 MB 9.3 MB/s
+Installing collected packages: numpy
+Successfully installed numpy-1.24.4
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/member3_ml.py
+26/12/12 11:51:57 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 11:51:57 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:51:57 INFO SparkContext: Java version 11.0.27
+26/12/12 11:51:57 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 11:51:57 INFO ResourceUtils: ==============================================================
+26/12/12 11:51:57 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 11:51:57 INFO ResourceUtils: ==============================================================
+26/12/12 11:51:57 INFO SparkContext: Submitted application: CityFlow-Member3-ML
+26/12/12 11:51:57 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 11:51:57 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 11:51:57 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 11:51:57 INFO SecurityManager: Changing view acls to: spark
+26/12/12 11:51:57 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 11:51:57 INFO SecurityManager: Changing view acls groups to:
+26/12/12 11:51:57 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 11:51:57 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 11:51:58 INFO Utils: Successfully started service 'sparkDriver' on port 42915.
+26/12/12 11:51:58 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 11:51:58 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 11:51:58 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 11:51:58 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 11:51:58 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 11:51:58 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-403e8eb1-54f4-453f-8d77-af84036d79e3
+26/12/12 11:51:58 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 11:51:58 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 11:51:58 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 11:51:58 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 11:51:59 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 11:51:59 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:51:59 INFO Executor: Java version 11.0.27
+26/12/12 11:51:59 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 11:51:59 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@4a2a7d46 for default.
+26/12/12 11:51:59 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34247.
+26/12/12 11:51:59 INFO NettyBlockTransferService: Server created on cityflow-spark:34247
+26/12/12 11:51:59 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 11:51:59 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 34247, None)
+26/12/12 11:51:59 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:34247 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 34247, None)
+26/12/12 11:51:59 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 34247, None)
+26/12/12 11:51:59 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 34247, None)
+============================================================
+CITYFLOW - MACHINE LEARNING
+============================================================
+Jumlah data awal: 204000
+Data training: 163167
+Data testing : 40833
+
+Memulai training model...
+Training selesai!
+
+CONTOH HASIL PREDIKSI
++----------------+-----+----------+-------------------------------------------------------------------------------------------------------+
+|congestion_level|label|prediction|probability                                                                                            |
++----------------+-----+----------+-------------------------------------------------------------------------------------------------------+
+|Low             |0.0  |0.0       |[0.7115323280896085,3.2859106923989836E-4,0.27737555644978973,0.010720649958135714,4.28744332261985E-5]|
+|Low             |0.0  |0.0       |[0.7137108488042259,3.5585642433445493E-4,0.27578915935523585,0.010101030863173202,4.31045530306526E-5]|
+|Low             |0.0  |0.0       |[0.7292425438523124,3.158129068802645E-4,0.2610595647947659,0.00934116358842267,4.0914857618536275E-5] |
+|Low             |0.0  |0.0       |[0.689233631465555,4.3469932451475787E-4,0.29691658674296906,0.013365748361981473,4.933410497979781E-5]|
+|Moderate        |2.0  |2.0       |[0.3077726828625903,0.005349787373538901,0.5744796656472285,0.11225080172925099,1.4706238739124695E-4] |
+|Moderate        |2.0  |2.0       |[0.2736567912184612,0.006715617285477527,0.5837776435562686,0.13569035344452127,1.595944952713859E-4]  |
+|Moderate        |2.0  |2.0       |[0.2723422048418184,0.006732344873457473,0.5843174194197572,0.1364477107453289,1.6032011963799014E-4]  |
+|Moderate        |2.0  |2.0       |[0.26533006960627764,0.007340628033724974,0.5775451244078543,0.14961590138422587,1.6827656791726733E-4]|
+|Moderate        |2.0  |2.0       |[0.22799150888524683,0.00885252078960442,0.5798790787882263,0.18310045563974503,1.7643589717738193E-4] |
+|Moderate        |2.0  |2.0       |[0.278051603284265,0.006266276419317502,0.5813202615619416,0.13420408334473824,1.5777538973788067E-4]  |
++----------------+-----+----------+-------------------------------------------------------------------------------------------------------+
+only showing top 10 rows
+
+
+HASIL EVALUASI MODEL
+--------------------------------------------------
+Accuracy          : 0.9469
+Weighted Precision: 0.9449
+Weighted Recall   : 0.9469
+Weighted F1       : 0.9440
+/opt/spark/python/lib/pyspark.zip/pyspark/sql/context.py:158: FutureWarning: Deprecated in 3.0.0. Use SparkSession.builder.getOrCreate() instead.
+Traceback (most recent call last):
+  File "/opt/app/member3_ml.py", line 229, in <module>
+    labels = sorted(class_metrics.labels)
+AttributeError: 'MulticlassMetrics' object has no attribute 'labels'
+
+What's next:
+    Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/member3_ml.py
+26/12/12 11:59:27 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 11:59:27 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:59:27 INFO SparkContext: Java version 11.0.27
+26/12/12 11:59:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 11:59:27 INFO ResourceUtils: ==============================================================
+26/12/12 11:59:27 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 11:59:27 INFO ResourceUtils: ==============================================================
+26/12/12 11:59:27 INFO SparkContext: Submitted application: CityFlow-Member3-ML
+26/12/12 11:59:27 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 11:59:27 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 11:59:27 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 11:59:28 INFO SecurityManager: Changing view acls to: spark
+26/12/12 11:59:28 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 11:59:28 INFO SecurityManager: Changing view acls groups to:
+26/12/12 11:59:28 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 11:59:28 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 11:59:28 INFO Utils: Successfully started service 'sparkDriver' on port 42011.
+26/12/12 11:59:28 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 11:59:28 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 11:59:28 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 11:59:28 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 11:59:28 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 11:59:28 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-aacff7cf-f7e8-4cf9-a5bf-b6569c995c8b
+26/12/12 11:59:28 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 11:59:28 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 11:59:29 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 11:59:29 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 11:59:29 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 11:59:29 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 11:59:29 INFO Executor: Java version 11.0.27
+26/12/12 11:59:29 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 11:59:29 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@5424f0ef for default.
+26/12/12 11:59:29 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 44869.
+26/12/12 11:59:29 INFO NettyBlockTransferService: Server created on cityflow-spark:44869
+26/12/12 11:59:29 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 11:59:29 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 44869, None)
+26/12/12 11:59:29 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:44869 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 44869, None)
+26/12/12 11:59:29 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 44869, None)
+26/12/12 11:59:29 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 44869, None)
+============================================================
+CITYFLOW - MACHINE LEARNING
+============================================================
+Jumlah data awal: 204000
+Data training: 163167
+Data testing : 40833
+
+Memulai training model...
+Training selesai!
+
+CONTOH HASIL PREDIKSI
++----------------+-----+----------+----------------------------------------------------------------------------------+
+|congestion_level|label|prediction|probability                                                                       |
++----------------+-----+----------+----------------------------------------------------------------------------------+
+|Low             |0.0  |0.0       |[0.7135079735418843,3.344073446434637E-4,0.2754319304817633,0.010725688631709036] |
+|Low             |0.0  |0.0       |[0.7151522878995166,3.620237144809149E-4,0.2743471886248598,0.010138499761142707] |
+|Low             |0.0  |0.0       |[0.7304071389783556,3.1492722524182406E-4,0.2600316675821028,0.009246266214299671]|
+|Low             |0.0  |0.0       |[0.6902839736693845,4.393716955374894E-4,0.2959119387722858,0.013364715862792165] |
+|Moderate        |2.0  |2.0       |[0.30924124502232225,0.005446269676752908,0.5723865417164046,0.11292594358452038] |
+|Moderate        |2.0  |2.0       |[0.27427527409571606,0.006853177855889047,0.5818461993116193,0.13702534873677577] |
+|Moderate        |2.0  |2.0       |[0.27271226530896103,0.006831544681388245,0.5830370585631409,0.13741913144650988] |
+|Moderate        |2.0  |2.0       |[0.2644451003520306,0.007360225082023145,0.5780177008725449,0.15017697369340136]  |
+|Moderate        |2.0  |2.0       |[0.2282630205412645,0.008972026763368775,0.5786757611973686,0.18408919149799807]  |
+|Moderate        |2.0  |2.0       |[0.27876254200818745,0.006309685506730489,0.5809752127388629,0.13395255974621922] |
++----------------+-----+----------+----------------------------------------------------------------------------------+
+only showing top 10 rows
+
+
+HASIL EVALUASI MODEL
+--------------------------------------------------
+Accuracy          : 0.9471
+Weighted Precision: 0.9450
+Weighted Recall   : 0.9471
+Weighted F1       : 0.9442
+/opt/spark/python/lib/pyspark.zip/pyspark/sql/context.py:158: FutureWarning: Deprecated in 3.0.0. Use SparkSession.builder.getOrCreate() instead.
+
+EVALUASI PER KELAS
+--------------------------------------------------
+Kelas 0 | Precision: 0.9483 | Recall: 0.9894 | F1: 0.9684
+Kelas 1 | Precision: 0.9863 | Recall: 0.9799 | F1: 0.9831
+Kelas 2 | Precision: 0.8394 | Recall: 0.5932 | F1: 0.6951
+Kelas 3 | Precision: 0.8328 | Recall: 0.8684 | F1: 0.8502
+
+Macro F1: 0.8742
+
+CONFUSION MATRIX
+--------------------------------------------------
+[[2.0202e+04 0.0000e+00 2.1700e+02 0.0000e+00]
+ [0.0000e+00 1.4079e+04 1.1000e+01 2.7800e+02]
+ [1.0400e+03 1.0000e+00 1.8550e+03 2.3100e+02]
+ [6.2000e+01 1.9500e+02 1.2700e+02 2.5350e+03]]
+
+Model tersimpan di: hdfs://namenode:8020/cityflow/models/logistic_regression
+============================================================
+PROSES MACHINE LEARNING SELESAI
+============================================================
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/member3_ml.py
+26/12/12 12:03:55 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 12:03:55 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 12:03:55 INFO SparkContext: Java version 11.0.27
+26/12/12 12:03:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 12:03:56 INFO ResourceUtils: ==============================================================
+26/12/12 12:03:56 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 12:03:56 INFO ResourceUtils: ==============================================================
+26/12/12 12:03:56 INFO SparkContext: Submitted application: CityFlow-Member3-ML
+26/12/12 12:03:56 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 12:03:56 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 12:03:56 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 12:03:56 INFO SecurityManager: Changing view acls to: spark
+26/12/12 12:03:56 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 12:03:56 INFO SecurityManager: Changing view acls groups to:
+26/12/12 12:03:56 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 12:03:56 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 12:03:57 INFO Utils: Successfully started service 'sparkDriver' on port 41703.
+26/12/12 12:03:57 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 12:03:57 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 12:03:57 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 12:03:57 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 12:03:57 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 12:03:57 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-697b1807-3660-47c1-abed-2f0d9ef328b9
+26/12/12 12:03:57 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 12:03:57 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 12:03:57 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 12:03:58 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 12:03:58 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 12:03:58 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 12:03:58 INFO Executor: Java version 11.0.27
+26/12/12 12:03:58 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 12:03:58 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@6c10e854 for default.
+26/12/12 12:03:58 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40781.
+26/12/12 12:03:58 INFO NettyBlockTransferService: Server created on cityflow-spark:40781
+26/12/12 12:03:58 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 12:03:58 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 40781, None)
+26/12/12 12:03:58 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:40781 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 40781, None)
+26/12/12 12:03:58 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 40781, None)
+26/12/12 12:03:58 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 40781, None)
+============================================================
+CITYFLOW - MACHINE LEARNING
+============================================================
+Jumlah data awal: 204000
+Data training: 163167
+Data testing : 40833
+
+Memulai training model...
+Training selesai!
+
+CONTOH HASIL PREDIKSI
++----------------+-----+----------+----------------------------------------------------------------------------------+
+|congestion_level|label|prediction|probability                                                                       |
++----------------+-----+----------+----------------------------------------------------------------------------------+
+|Low             |0.0  |0.0       |[0.7135079735418843,3.344073446434637E-4,0.2754319304817633,0.010725688631709036] |
+|Low             |0.0  |0.0       |[0.7151522878995166,3.620237144809149E-4,0.2743471886248598,0.010138499761142707] |
+|Low             |0.0  |0.0       |[0.7304071389783556,3.1492722524182406E-4,0.2600316675821028,0.009246266214299671]|
+|Low             |0.0  |0.0       |[0.6902839736693845,4.393716955374894E-4,0.2959119387722858,0.013364715862792165] |
+|Moderate        |2.0  |2.0       |[0.30924124502232225,0.005446269676752908,0.5723865417164046,0.11292594358452038] |
+|Moderate        |2.0  |2.0       |[0.27427527409571606,0.006853177855889047,0.5818461993116193,0.13702534873677577] |
+|Moderate        |2.0  |2.0       |[0.27271226530896103,0.006831544681388245,0.5830370585631409,0.13741913144650988] |
+|Moderate        |2.0  |2.0       |[0.2644451003520306,0.007360225082023145,0.5780177008725449,0.15017697369340136]  |
+|Moderate        |2.0  |2.0       |[0.2282630205412645,0.008972026763368775,0.5786757611973686,0.18408919149799807]  |
+|Moderate        |2.0  |2.0       |[0.27876254200818745,0.006309685506730489,0.5809752127388629,0.13395255974621922] |
++----------------+-----+----------+----------------------------------------------------------------------------------+
+only showing top 10 rows
+
+
+HASIL EVALUASI MODEL
+--------------------------------------------------
+Accuracy          : 0.9471
+Weighted Precision: 0.9450
+Weighted Recall   : 0.9471
+Weighted F1       : 0.9442
+/opt/spark/python/lib/pyspark.zip/pyspark/sql/context.py:158: FutureWarning: Deprecated in 3.0.0. Use SparkSession.builder.getOrCreate() instead.
+
+EVALUASI PER KELAS
+--------------------------------------------------
+Kelas 0 | Precision: 0.9483 | Recall: 0.9894 | F1: 0.9684
+Kelas 1 | Precision: 0.9863 | Recall: 0.9799 | F1: 0.9831
+Kelas 2 | Precision: 0.8394 | Recall: 0.5932 | F1: 0.6951
+Kelas 3 | Precision: 0.8328 | Recall: 0.8684 | F1: 0.8502
+
+Macro F1: 0.8742
+
+CONFUSION MATRIX
+--------------------------------------------------
+[[2.0202e+04 0.0000e+00 2.1700e+02 0.0000e+00]
+ [0.0000e+00 1.4079e+04 1.1000e+01 2.7800e+02]
+ [1.0400e+03 1.0000e+00 1.8550e+03 2.3100e+02]
+ [6.2000e+01 1.9500e+02 1.2700e+02 2.5350e+03]]
+
+Model tersimpan di: hdfs://namenode:8020/cityflow/models/logistic_regression
+============================================================
+PROSES MACHINE LEARNING SELESAI
+============================================================
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>docker compose exec spark /opt/spark/bin/spark-submit /opt/app/member3_ml.py
+26/12/12 12:14:53 INFO SparkContext: Running Spark version 3.5.6
+26/12/12 12:14:53 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 12:14:53 INFO SparkContext: Java version 11.0.27
+26/12/12 12:14:53 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 12:14:53 INFO ResourceUtils: ==============================================================
+26/12/12 12:14:53 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 12:14:53 INFO ResourceUtils: ==============================================================
+26/12/12 12:14:53 INFO SparkContext: Submitted application: CityFlow-Member3-ML
+26/12/12 12:14:53 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 12:14:53 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 12:14:53 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 12:14:53 INFO SecurityManager: Changing view acls to: spark
+26/12/12 12:14:54 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 12:14:54 INFO SecurityManager: Changing view acls groups to:
+26/12/12 12:14:54 INFO SecurityManager: Changing modify acls groups to:
+26/12/12 12:14:54 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 12:14:54 INFO Utils: Successfully started service 'sparkDriver' on port 36781.
+26/12/12 12:14:55 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 12:14:55 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 12:14:55 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 12:14:55 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 12:14:55 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 12:14:55 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-0d368054-9b46-4256-a161-9ceee8b9be91
+26/12/12 12:14:55 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/12 12:14:55 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 12:14:55 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 12:14:55 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 12:14:55 INFO Executor: Starting executor ID driver on host cityflow-spark
+26/12/12 12:14:55 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/12 12:14:55 INFO Executor: Java version 11.0.27
+26/12/12 12:14:55 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/12 12:14:55 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@533b6e26 for default.
+26/12/12 12:14:55 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46453.
+26/12/12 12:14:55 INFO NettyBlockTransferService: Server created on cityflow-spark:46453
+26/12/12 12:14:55 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 12:14:56 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, cityflow-spark, 46453, None)
+26/12/12 12:14:56 INFO BlockManagerMasterEndpoint: Registering block manager cityflow-spark:46453 with 434.4 MiB RAM, BlockManagerId(driver, cityflow-spark, 46453, None)
+26/12/12 12:14:56 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, cityflow-spark, 46453, None)
+26/12/12 12:14:56 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, cityflow-spark, 46453, None)
+============================================================
+CITYFLOW - MACHINE LEARNING
+============================================================
+Jumlah data awal: 204000
+Data training: 163167
+Data testing : 40833
+
+Memulai training model...
+Training selesai!
+
+URUTAN LABEL KELAS:
+['Low', 'Severe', 'Moderate', 'High']
+
+CONTOH HASIL PREDIKSI
++----------------+-----+----------+----------------------------------------------------------------------------------+
+|congestion_level|label|prediction|probability                                                                       |
++----------------+-----+----------+----------------------------------------------------------------------------------+
+|Low             |0.0  |0.0       |[0.7135079735418843,3.344073446434637E-4,0.2754319304817633,0.010725688631709036] |
+|Low             |0.0  |0.0       |[0.7151522878995166,3.620237144809149E-4,0.2743471886248598,0.010138499761142707] |
+|Low             |0.0  |0.0       |[0.7304071389783556,3.1492722524182406E-4,0.2600316675821028,0.009246266214299671]|
+|Low             |0.0  |0.0       |[0.6902839736693845,4.393716955374894E-4,0.2959119387722858,0.013364715862792165] |
+|Moderate        |2.0  |2.0       |[0.30924124502232225,0.005446269676752908,0.5723865417164046,0.11292594358452038] |
+|Moderate        |2.0  |2.0       |[0.27427527409571606,0.006853177855889047,0.5818461993116193,0.13702534873677577] |
+|Moderate        |2.0  |2.0       |[0.27271226530896103,0.006831544681388245,0.5830370585631409,0.13741913144650988] |
+|Moderate        |2.0  |2.0       |[0.2644451003520306,0.007360225082023145,0.5780177008725449,0.15017697369340136]  |
+|Moderate        |2.0  |2.0       |[0.2282630205412645,0.008972026763368775,0.5786757611973686,0.18408919149799807]  |
+|Moderate        |2.0  |2.0       |[0.27876254200818745,0.006309685506730489,0.5809752127388629,0.13395255974621922] |
++----------------+-----+----------+----------------------------------------------------------------------------------+
+only showing top 10 rows
+
+
+HASIL EVALUASI MODEL
+--------------------------------------------------
+Accuracy          : 0.9471
+Weighted Precision: 0.9450
+Weighted Recall   : 0.9471
+Weighted F1       : 0.9442
+/opt/spark/python/lib/pyspark.zip/pyspark/sql/context.py:158: FutureWarning: Deprecated in 3.0.0. Use SparkSession.builder.getOrCreate() instead.
+
+EVALUASI PER KELAS
+--------------------------------------------------
+Kelas 0 | Precision: 0.9483 | Recall: 0.9894 | F1: 0.9684
+Kelas 1 | Precision: 0.9863 | Recall: 0.9799 | F1: 0.9831
+Kelas 2 | Precision: 0.8394 | Recall: 0.5932 | F1: 0.6951
+Kelas 3 | Precision: 0.8328 | Recall: 0.8684 | F1: 0.8502
+
+Macro F1: 0.8742
+
+CONFUSION MATRIX
+--------------------------------------------------
+[[2.0202e+04 0.0000e+00 2.1700e+02 0.0000e+00]
+ [0.0000e+00 1.4079e+04 1.1000e+01 2.7800e+02]
+ [1.0400e+03 1.0000e+00 1.8550e+03 2.3100e+02]
+ [6.2000e+01 1.9500e+02 1.2700e+02 2.5350e+03]]
+
+Model tersimpan di: hdfs://namenode:8020/cityflow/models/logistic_regression
+============================================================
+PROSES MACHINE LEARNING SELESAI
+============================================================
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>dir dataset
+ Volume in drive C is WINDOWS 11 PRO
+ Volume Serial Number is E4C6-7996
+
+ Directory of C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3\dataset
+
+12/12/2026  05:27 PM    <DIR>          .
+12/12/2026  05:50 PM    <DIR>          ..
+12/12/2026  05:27 PM        49,469,049 smart_city_traffic_mobility.csv
+               1 File(s)     49,469,049 bytes
+               2 Dir(s)   7,320,297,472 bytes free
+
+C:\Users\WINDOWS 11 PRO\Downloads\Proyek-Akhir-Bigdata-Kelompok3>

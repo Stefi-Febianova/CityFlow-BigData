@@ -1,0 +1,31 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Spark temporary files
+spark-warehouse/
+metastore_db/
+.derby/
+*.log
+
+# Temporary and system files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE and editor
+.vscode/
+.idea/
+
+# Environment secrets
+.env
+.env.*
+
+# Git
+.git/
+
+# Hadoop checksum files
+*.crc
